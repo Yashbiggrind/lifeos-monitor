@@ -8,7 +8,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
-        with: { gradle-version: 8.7 }
-      - run: gradle :app:assembleRelease
+        with: { gradle-version: 8.7, cache-disabled: true }
+      - name: Build
+        run: gradle :app:assembleRelease --console=plain 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Show errors
+        if: failure()
+        run: |
+          MSG=$(grep -E "^e: |What went wrong|Execution failed|Could not|error:" -A2 build.log | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+          echo "::error title=BUILD ERRORS::$MSG"
       - uses: actions/upload-artifact@v4
         with: { name: lifeos-monitor-apk, path: app/build/outputs/apk/release/*.apk }
