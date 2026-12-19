@@ -28,7 +28,7 @@ data class ScreenDay(@PrimaryKey val day: String, val fgMs: Long, val interactiv
                      val lockedMs: Long?, val systemFgMs: Long?, val version: Long, val dirty: Boolean)
 
 @Dao
-interface Dao {
+interface UsageDao {
     // intervals
     @Query("DELETE FROM app_interval WHERE startMs >= :from") suspend fun delAppFrom(from: Long)
     @Query("DELETE FROM screen_interval WHERE startMs >= :from") suspend fun delScreenFrom(from: Long)
@@ -83,7 +83,7 @@ interface Dao {
 @Database(entities = [AppInterval::class, ScreenInterval::class, AppMeta::class, AppDay::class, HourRow::class, ScreenDay::class],
     version = 1, exportSchema = false)
 abstract class Db : RoomDatabase() {
-    abstract fun dao(): Dao
+   abstract fun dao(): UsageDao
     companion object {
         @Volatile private var inst: Db? = null
         fun get(c: Context): Db = inst ?: synchronized(this) {
