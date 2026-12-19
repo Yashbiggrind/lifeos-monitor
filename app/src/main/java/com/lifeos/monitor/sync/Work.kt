@@ -37,7 +37,7 @@ object Scheduler {
 class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
         when (i.action) {
-            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_SET, Intent.ACTION_DATE_CHANGED -> Prefs(ctx).recompute = true   // rebuild day buckets
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_DATE_CHANGED -> Prefs(ctx).recompute = true   // rebuild day buckets
         }
         Scheduler.ensure(ctx); Scheduler.collectNow(ctx)
     }
